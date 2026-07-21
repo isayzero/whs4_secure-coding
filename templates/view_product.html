@@ -5,4 +5,22 @@
 <p>{{ product.description }}</p>
 <p>가격: {{ product.price }}</p>
 <p>판매자: {{ seller.username if seller else '알 수 없음' }}</p>
+
+{% if session.get('user_id') == product.seller_id %}
+  <p>
+    <a href="{{ url_for('edit_product', product_id=product.id) }}">수정</a>
+    <form method="POST" action="{{ url_for('delete_product', product_id=product.id) }}" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" onclick="return confirm('정말 삭제하시겠습니까?')">삭제</button>
+    </form>
+  </p>
+{% endif %}
+
+{% if session.get('user_id') and session.get('user_id') != product.seller_id %}
+  <p><a href="{{ url_for('report', target_id=product.id) }}">이 상품 신고하기</a></p>
+{% endif %}
+
+{% if session.get('user_id') and session.get('user_id') != product.seller_id %}
+  <p><a href="{{ url_for('direct_chat', other_username=seller.username) }}">판매자와 1:1 채팅</a></p>
+{% endif %}
 {% endblock %}

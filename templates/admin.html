@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}관리자 페이지{% endblock %}
+{% block content %}
+<h2>관리자 페이지</h2>
+
+<h3>사용자 목록</h3>
+<table border="1" cellpadding="5">
+  <tr><th>아이디</th><th>휴면 여부</th><th>관리</th></tr>
+  {% for u in users %}
+  <tr>
+    <td>{{ u.username }}</td>
+    <td>{{ '휴면' if u.is_suspended else '정상' }}</td>
+    <td>
+      {% if not u.is_admin %}
+      <form method="POST" action="{{ url_for('admin_toggle_suspend', user_id=u.id) }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">{{ '휴면 해제' if u.is_suspended else '휴면 처리' }}</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>상품 목록</h3>
+<table border="1" cellpadding="5">
+  <tr><th>상품명</th><th>차단 여부</th><th>관리</th></tr>
+  {% for p in products %}
+  <tr>
+    <td>{{ p.title }}</td>
+    <td>{{ '차단됨' if p.is_blocked else '정상' }}</td>
+    <td>
+      <form method="POST" action="{{ url_for('admin_toggle_block', product_id=p.id) }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">{{ '차단 해제' if p.is_blocked else '차단' }}</button>
+      </form>
+      <form method="POST" action="{{ url_for('admin_delete_product', product_id=p.id) }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" onclick="return confirm('완전히 삭제하시겠습니까?')">삭제</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<h3>신고 내역</h3>
+<table border="1" cellpadding="5">
+  <tr><th>신고자ID</th><th>대상ID</th><th>사유</th></tr>
+  {% for r in reports %}
+  <tr>
+    <td>{{ r.reporter_id }}</td>
+    <td>{{ r.target_id }}</td>
+    <td>{{ r.reason }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

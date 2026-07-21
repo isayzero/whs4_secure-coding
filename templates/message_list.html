@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}메시지함{% endblock %}
+{% block content %}
+<h2>대화 목록</h2>
+<ul>
+  {% for c in conversations %}
+    <li><a href="{{ url_for('direct_chat', other_username=c.username) }}">{{ c.username }}</a></li>
+  {% else %}
+    <li>대화 내역이 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

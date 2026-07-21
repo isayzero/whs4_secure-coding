@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}상품 검색{% endblock %}
+{% block content %}
+<h2>상품 검색</h2>
+<form method="get" action="{{ url_for('search') }}">
+  <input type="text" name="q" value="{{ query }}" placeholder="상품명으로 검색" maxlength="100">
+  <button type="submit">검색</button>
+</form>
+
+<h3>검색 결과 ({{ products|length }}건)</h3>
+<ul>
+  {% for product in products %}
+    <li>
+      <a href="{{ url_for('view_product', product_id=product.id) }}">{{ product.title }}</a>
+      - 가격: {{ product.price }}
+    </li>
+  {% else %}
+    <li>검색 결과가 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

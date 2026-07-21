@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ other_user.username }}님과의 대화{% endblock %}
+{% block content %}
+<h2>{{ other_user.username }}님과의 대화</h2>
+
+<div id="messages" style="border:1px solid #ccc; height:300px; overflow-y:scroll; padding:10px;">
+  {% for msg in history %}
+    <p><strong>{{ msg.sender_username }}:</strong> {{ msg.message }}</p>
+  {% endfor %}
+</div>
+
+<input id="dm_input" type="text" placeholder="메시지를 입력하세요">
+<button onclick="sendDM()">전송</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+<script type="text/javascript">
+  var socket = io();
+  var roomName = "{{ room_name }}";
+  var receiverId = "{{ other_user.id }}";
+
+  socket.on('connect', function() {
+    socket.emit('join_dm', { room_name: roomName });
+  });
+
+  socket.on('dm_message', function(data) {
+    var messages = document.getElementById('messages');
+    var p = document.createElement('p');
+    p.innerHTML = "<strong>" + data.sender_username + ":</strong> " + document.createTextNode(data.message).textContent;
+    messages.appendChild(p);
+    messages.scrollTop = messages.scrollHeight;
+  });
+
+  function sendDM() {
+    var input = document.getElementById('dm_input');
+    var message = input.value;
+    if (message) {
+      socket.emit('send_dm', { room_name: roomName, receiver_id: receiverId, message: message });
+      input.value = "";
+    }
+  }
+</script>
+{% endblock %}

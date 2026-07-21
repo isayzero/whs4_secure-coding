@@ -2,6 +2,11 @@
 {% block title %}대시보드{% endblock %}
 {% block content %}
 <h2>대시보드</h2>
+<p>내 잔액: {{ user.balance }}원 | <a href="{{ url_for('transfer') }}">송금하기</a></p>
+<form method="get" action="{{ url_for('search') }}">
+  <input type="text" name="q" placeholder="상품명으로 검색" maxlength="100">
+  <button type="submit">검색</button>
+</form>
 <h3>등록된 상품</h3>
 <ul>
   {% for product in products %}
@@ -12,6 +17,21 @@
   {% endfor %}
 </ul>
 <p><a href="{{ url_for('new_product') }}">새 상품 등록</a></p>
+
+<h3>내가 등록한 상품</h3>
+<ul>
+  {% for product in products if product.seller_id == user.id %}
+    <li>
+      <a href="{{ url_for('view_product', product_id=product.id) }}">{{ product.title }}</a>
+      - 가격: {{ product.price }}
+      <a href="{{ url_for('edit_product', product_id=product.id) }}">[수정]</a>
+    </li>
+  {% else %}
+    <li>등록한 상품이 없습니다.</li>
+  {% endfor %}
+</ul>
+
+<p><a href="{{ url_for('message_list') }}">메시지함</a></p>
 
 <h3>실시간 채팅</h3>
 <div id="chat">
